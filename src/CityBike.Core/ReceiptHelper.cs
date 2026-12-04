@@ -6,22 +6,16 @@ namespace CityBike.Core;
 public class ReceiptHelper
 {
     private const int SecondsPerMinute = 60;
-    private const decimal StartFee = 10m;
-    private const decimal PricePerMinute = 2.5m;
-    private const decimal MaxPrice = 250m;
-
-    private const int CustomerTypeStudent = 1;
-    private const int CustomerTypeSenior = 2;
-    private const int CustomerTypeStaff = 3;
-
     private const decimal StudentDiscountRate = 0.1m;
     private const decimal SeniorDiscountRate = 0.2m;
     private const decimal StaffDiscountRate = 0.5m;
 
-    public string Make(string? customerName, int durationSeconds, int bikeId, int customerType, string? email, bool sendEmail)
+    private readonly PriceCalculator _priceCalculator = new();
+
+    public string Make(string? customerName, int durationSeconds, int bikeId, CustomerType customerType, string? email, bool sendEmail)
     {
         int startedMinutes = CalculateStartedMinutes(durationSeconds);
-        decimal basePrice = CalculateBasePrice(startedMinutes);
+        decimal basePrice = _priceCalculator.Calculate(durationSeconds);
         decimal discount = CalculateDiscount(basePrice, customerType);
         decimal finalPrice = basePrice - discount;
 
@@ -57,18 +51,12 @@ public class ReceiptHelper
         return durationSeconds % SecondsPerMinute != 0 ? minutes + 1 : minutes;
     }
 
-    private static decimal CalculateBasePrice(int startedMinutes)
-    {
-        decimal price = StartFee + startedMinutes * PricePerMinute;
-        return price > MaxPrice ? MaxPrice : price;
-    }
-
-    private static decimal CalculateDiscount(decimal basePrice, int customerType) =>
+    private static decimal CalculateDiscount(decimal basePrice, CustomerType customerType) =>
         customerType switch
         {
-            CustomerTypeStudent => basePrice * StudentDiscountRate,
-            CustomerTypeSenior => basePrice * SeniorDiscountRate,
-            CustomerTypeStaff => basePrice * StaffDiscountRate,
+            CustomerType.Student => basePrice * StudentDiscountRate,
+            CustomerType.Pensioner => basePrice * SeniorDiscountRate,
+            CustomerType.Staff => basePrice * StaffDiscountRate,
             _ => 0m
         };
 
