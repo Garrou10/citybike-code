@@ -1,11 +1,31 @@
-# Code Smells i ReceiptHelper
+# Code smells i ReceiptHelper
 
-Nedan ligger en lista över de code smells som finns i startversionen av `ReceiptHelper.cs`:
+## Före
+1. Code smell: Kryptiska enbokstavsnamn (Poor Naming)
+   Var: Rad 7 och 9–55 (`n`, `s`, `b`, `t`, `e`, `x`, `r`, `m`, `p`, `d`, `f`)
+   Åtgärd: Byta ut alla enbokstavsnamn mot tydliga namn som beskriver vad de innehåller.
 
-1. **Kryptiska enbokstavsnamn (Poor Naming):** Parametrar och lokala variabler heter `n`, `s`, `b`, `t`, `e`, `x`, `r`, `m`, `p`, `d` och `f`. Det tvingar läsaren att gissa vad varje variabel innehåller.
-2. **Magiska siffror (Magic Numbers):** Siffrorna `60` (sekunder per minut), `10` (startavgift), `2.5m` (minutpris), `250` (maxtak) samt rabattkoderna `1`, `2` och `3` med procentsatserna `0.1m`, `0.2m` och `0.5m` står hårdkodade direkt i logiken utan förklarande konstanter eller enum.
-3. **Lång metod med för många ansvarsområden (Long Method / God Method):** Metoden `Make` gör allt på en gång: bygger hälsning, räknar om sekunder till minuter, beräknar pris och maxtak, räknar ut rabatt, formaterar valuta och validerar e-post.
-4. **Upprepad kod (Duplicated Code):** Strängformateringen `.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',') + " kr\n"` upprepas på tre olika ställen för pris före rabatt, rabatt och belopp att betala.
-5. **Ineffektiv strängkonkatenering (String Concatenation in Sequence):** Koden bygger ihop kvittot genom att om och om igen köra `r = r + ...` i stället för att använda `StringBuilder` eller tydligt uppdelade delar.
-6. **Djupt nästlade villkor (Nested Conditionals):** Kontrollen av kundnamnet (`if (n != null)` följt av `if (n.Length > 0)`) har dubbel `else`-gren med exakt samma text (`r = r + "Hej!\n";`), vilket kan förenklas med `string.IsNullOrWhiteSpace`.
-7. **Primitiv besatthet (Primitive Obsession):** Kundtypen skickas in som ett heltal (`int t`) i stället för en tydlig typ (som en `enum CustomerType`), vilket gör anrop som `_helper.Make("Anna", 1080, 7, 1, ...)` svårlästa.
+2. Code smell: Magiska tal (Magic Numbers)
+   Var: Rad 25–48 (`60`, `10`, `2.5m`, `250`, samt rabattsatserna `0.1m`, `0.2m`, `0.5m`)
+   Åtgärd: Ersätta talen med namngivna konstanter.
+
+3. Code smell: Lång metod med många ansvarsområden (Long Method / God Method)
+   Var: Rad 7–67 (`Make` gör hälsning, tidsomvandling, prisberäkning, rabatt, formatering och e-postkontroll i samma metod)
+   Åtgärd: Dela upp `Make` i små privata hjälpmetoder med ett tydligt ansvar var.
+
+4. Code smell: Upprepad kod (Duplicated Code)
+   Var: Rad 35, 50 och 54 (`.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',') + " kr\n"`) samt prisuträkningen som redan finns i `PriceCalculator`
+   Åtgärd: Bryta ut beloppsformateringen till en egen hjälpmetod och återanvända `PriceCalculator`.
+
+5. Code smell: Primitiv besatthet (Primitive Obsession)
+   Var: Rad 7 och 37–48 (`int t` med talen `1`, `2`, `3` för kundtyp)
+   Åtgärd: Ersätta `int` med en `enum CustomerType` (`Regular`, `Student`, `Pensioner`, `Staff`).
+
+6. Code smell: Djupt nästlade villkor (Nested Conditionals)
+   Var: Rad 10–23 (dubbla `if/else`-satser med samma fallback `"Hej!\n"`)
+   Åtgärd: Förenkla kontrollen med `string.IsNullOrEmpty`.
+
+## Efter
+Vad blev bättre:
+Vad återstår:
+En sak jag medvetet lät vara, och varför:
