@@ -25,7 +25,9 @@
    Var: Rad 10–23 (dubbla `if/else`-satser med samma fallback `"Hej!\n"`)
    Åtgärd: Förenkla kontrollen med `string.IsNullOrEmpty`.
 
+
+
 ## Efter
-Vad blev bättre:
-Vad återstår:
-En sak jag medvetet lät vara, och varför:
+Vad blev bättre: Alla parametrar och variabler har tydliga namn, magiska tal är utbytta mot konstanter och `enum CustomerType`, `Make` är uppdelad i korta hjälpmetoder med ett ansvar var, och prisberäkningen återanvänder `PriceCalculator` utan duplicering.
+Vad återstår: Metoden `Make` tar fortfarande sex parametrar, vilket skulle kunna samlas i ett parameterobjekt (`ReceiptRequest` / `ReceiptBuilder`).
+En sak jag medvetet lät vara, och varför: Jag behöll de sex parametrarna i `Make` (Steg 8) för att inte bryta metodsignaturen i befintliga anrop och tester i onödan.
