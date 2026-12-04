@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace CityBike.Core;
 
@@ -19,61 +20,63 @@ public class ReceiptHelper
 
     public string Make(string? customerName, int durationSeconds, int bikeId, int customerType, string? email, bool sendEmail)
     {
-        string receipt = string.IsNullOrEmpty(customerName)
-            ? "Hej!\n"
-            : $"Hej {customerName}!\n";
+        int startedMinutes = CalculateStartedMinutes(durationSeconds);
+        decimal basePrice = CalculateBasePrice(startedMinutes);
+        decimal discount = CalculateDiscount(basePrice, customerType);
+        decimal finalPrice = basePrice - discount;
 
-        receipt += $"Kvitto för cykel {bikeId}\n";
-
-        int startedMinutes = durationSeconds / SecondsPerMinute;
-        if (durationSeconds % SecondsPerMinute != 0)
-        {
-            startedMinutes++;
-        }
-
-        decimal basePrice = StartFee + startedMinutes * PricePerMinute;
-        if (basePrice > MaxPrice)
-        {
-            basePrice = MaxPrice;
-        }
-
-        receipt += $"Tid: {startedMinutes} påbörjade minuter\n";
-        receipt += $"Pris före rabatt: {basePrice.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} kr\n";
-
-        decimal discount = 0m;
-        if (customerType == CustomerTypeStudent)
-        {
-            discount = basePrice * StudentDiscountRate;
-        }
-        else if (customerType == CustomerTypeSenior)
-        {
-            discount = basePrice * SeniorDiscountRate;
-        }
-        else if (customerType == CustomerTypeStaff)
-        {
-            discount = basePrice * StaffDiscountRate;
-        }
+        var receipt = new StringBuilder();
+        receipt.Append(FormatGreeting(customerName));
+        receipt.Append($"Kvitto för cykel {bikeId}\n");
+        receipt.Append($"Tid: {startedMinutes} påbörjade minuter\n");
+        receipt.Append($"Pris före rabatt: {FormatAmount(basePrice)}\n");
 
         if (discount > 0m)
         {
-            receipt += $"Rabatt: {discount.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} kr\n";
+            receipt.Append($"Rabatt: {FormatAmount(discount)}\n");
         }
 
-        decimal finalPrice = basePrice - discount;
-        receipt += $"Att betala: {finalPrice.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} kr\n";
+        receipt.Append($"Att betala: {FormatAmount(finalPrice)}\n");
 
         if (sendEmail)
         {
-            if (email != null && email.Contains("@"))
-            {
-                receipt += $"Skickas till {email}\n";
-            }
-            else
-            {
-                receipt += "Ingen giltig e-postadress, kvittot skickas inte\n";
-            }
+            receipt.Append(FormatEmailStatus(email));
         }
 
-        return receipt;
+        return receipt.ToString();
     }
+
+    private static string FormatGreeting(string? customerName) =>
+        string.IsNullOrEmpty(customerName)
+            ? "Hej!\n"
+            : $"Hej {customerName}!\n";
+
+    private static int CalculateStartedMinutes(int durationSeconds)
+    {
+        int minutes = durationSeconds / SecondsPerMinute;
+        return durationSeconds % SecondsPerMinute != 0 ? minutes + 1 : minutes;
+    }
+
+    private static decimal CalculateBasePrice(int startedMinutes)
+    {
+        decimal price = StartFee + startedMinutes * PricePerMinute;
+        return price > MaxPrice ? MaxPrice : price;
+    }
+
+    private static decimal CalculateDiscount(decimal basePrice, int customerType) =>
+        customerType switch
+        {
+            CustomerTypeStudent => basePrice * StudentDiscountRate,
+            CustomerTypeSenior => basePrice * SeniorDiscountRate,
+            CustomerTypeStaff => basePrice * StaffDiscountRate,
+            _ => 0m
+        };
+
+    private static string FormatAmount(decimal amount) =>
+        $"{amount.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} kr";
+
+    private static string FormatEmailStatus(string? email) =>
+        email != null && email.Contains('@')
+            ? $"Skickas till {email}\n"
+            : "Ingen giltig e-postadress, kvittot skickas inte\n";
 }
