@@ -4,6 +4,19 @@ namespace CityBike.Core;
 
 public class ReceiptHelper
 {
+    private const int SecondsPerMinute = 60;
+    private const decimal StartFee = 10m;
+    private const decimal PricePerMinute = 2.5m;
+    private const decimal MaxPrice = 250m;
+
+    private const int CustomerTypeStudent = 1;
+    private const int CustomerTypeSenior = 2;
+    private const int CustomerTypeStaff = 3;
+
+    private const decimal StudentDiscountRate = 0.1m;
+    private const decimal SeniorDiscountRate = 0.2m;
+    private const decimal StaffDiscountRate = 0.5m;
+
     public string Make(string? customerName, int durationSeconds, int bikeId, int customerType, string? email, bool sendEmail)
     {
         string receipt = string.IsNullOrEmpty(customerName)
@@ -12,36 +25,36 @@ public class ReceiptHelper
 
         receipt += $"Kvitto för cykel {bikeId}\n";
 
-        int startedMinutes = durationSeconds / 60;
-        if (durationSeconds % 60 != 0)
+        int startedMinutes = durationSeconds / SecondsPerMinute;
+        if (durationSeconds % SecondsPerMinute != 0)
         {
             startedMinutes++;
         }
 
-        decimal basePrice = 10 + startedMinutes * 2.5m;
-        if (basePrice > 250)
+        decimal basePrice = StartFee + startedMinutes * PricePerMinute;
+        if (basePrice > MaxPrice)
         {
-            basePrice = 250;
+            basePrice = MaxPrice;
         }
 
         receipt += $"Tid: {startedMinutes} påbörjade minuter\n";
         receipt += $"Pris före rabatt: {basePrice.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} kr\n";
 
-        decimal discount = 0;
-        if (customerType == 1)
+        decimal discount = 0m;
+        if (customerType == CustomerTypeStudent)
         {
-            discount = basePrice * 0.1m;
+            discount = basePrice * StudentDiscountRate;
         }
-        else if (customerType == 2)
+        else if (customerType == CustomerTypeSenior)
         {
-            discount = basePrice * 0.2m;
+            discount = basePrice * SeniorDiscountRate;
         }
-        else if (customerType == 3)
+        else if (customerType == CustomerTypeStaff)
         {
-            discount = basePrice * 0.5m;
+            discount = basePrice * StaffDiscountRate;
         }
 
-        if (discount > 0)
+        if (discount > 0m)
         {
             receipt += $"Rabatt: {discount.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')} kr\n";
         }
