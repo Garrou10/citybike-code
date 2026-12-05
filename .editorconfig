@@ -3,4 +3,4 @@ root = true
 [*.cs]
 # Skäl: gäller klasser vars metoder inte använder instansdata,
 # men ändringen till static skulle bryta testerna.
-dotnet_diagnostic.CA1822.severity = suggestionS
+dotnet_diagnostic.CA1822.severity = suggestionSX    
