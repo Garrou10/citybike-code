@@ -2,30 +2,23 @@ namespace CityBike.Core;
 
 public class TripLogger
 {
-    public string LastMessage = "";
+    public string LastMessage { get; private set; } = "";
 
     public string Describe(string? customerName, int seconds)
     {
-        int unused = 5;
+        ArgumentNullException.ThrowIfNull(customerName);
         string name = customerName.Trim();
-        LastMessage = string.Format("{0} cyklade i {1} sekunder", name, seconds);
+        LastMessage = $"{name} cyklade i {seconds} sekunder";
         return LastMessage;
     }
 
     public int ParseSeconds(string text)
     {
-        try
-        {
-            return int.Parse(text);
-        }
-        catch (Exception)
-        {
-            return 0;
-        }
+        return int.TryParse(text, out int seconds) ? seconds : 0;
     }
 
     public void Fail()
     {
-        throw new Exception("Något gick fel");
+        throw new InvalidOperationException("Något gick fel");
     }
 }
